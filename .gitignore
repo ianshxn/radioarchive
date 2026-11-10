@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+
+# Local-only project notes
+PROGRESS.md
+PROJECT_CONTEXT.md
