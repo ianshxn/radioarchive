@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}{{ show.show_name }}{% endblock %}
+
+{% block content %}
+  <h1>{{ show.show_name }}</h1>
+  <p>with {{ show.dj_name }}</p>
+
+  {% if show.description %}
+    <p>{{ show.description }}</p>
+  {% endif %}
+
+  <h2>Episodes</h2>
+  {% if episodes %}
+    <ul>
+      {% for e in episodes %}
+        <li>
+          <a href="/episodes/{{ e.id }}">
+            {{ e.air_date.strftime('%b %d, %Y') }}{% if e.title %} — {{ e.title }}{% endif %}
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>No episodes yet.</p>
+  {% endif %}
+{% endblock %}

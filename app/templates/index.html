@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <h1>Shows</h1>
+
+  {% if shows %}
+    <ul>
+      {% for s in shows %}
+        <li>
+          <a href="/shows/{{ s.show_slug }}">{{ s.show_name }}</a>
+          with {{ s.dj_name }}
+          ({{ s.episode_count }} episode{{ "" if s.episode_count == 1 else "s" }}{% if s.latest_air_date %}, latest {{ s.latest_air_date.strftime('%b %d, %Y') }}{% endif %})
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>No shows yet.</p>
+  {% endif %}
+{% endblock %}

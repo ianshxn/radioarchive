@@ -9,8 +9,24 @@ app = FastAPI()
 templates = Jinja2Templates(directory="app/templates")
 
 @app.get("/")
-def home():
-    return {"hello": "world"}
+def home(request: Request):
+    with get_connection() as conn:
+        with conn.cursor(row_factory=dict_row) as cur:
+            # LEFT JOIN keeps shows with zero episodes; count(e.id) skips the NULLs
+            # that produces, so those shows count 0 instead of 1.
+            cur.execute(
+                """
+                SELECT d.show_name, d.show_slug, d.dj_name,
+                       count(e.id)     AS episode_count,
+                       max(e.air_date) AS latest_air_date
+                FROM djs d
+                LEFT JOIN episodes e ON e.dj_id = d.id
+                GROUP BY d.id
+                ORDER BY d.show_name
+                """
+            )
+            shows = cur.fetchall()
+    return templates.TemplateResponse(request, "index.html", {"shows": shows})
 
 
 @app.get("/health/db")
@@ -54,3 +70,31 @@ def episode(episode_id: int, request: Request):
             
     return templates.TemplateResponse(request, "episode.html", 
         {"episode": episode, "tracks": tracks})
+
+@app.get("/shows/{slug}")
+def get_show(request: Request, slug: str):
+    with get_connection() as conn:
+        with conn.cursor(row_factory=dict_row) as cur:
+            cur.execute(
+                """
+                SELECT d.id, d.show_name, d.description, d.dj_name
+                FROM djs d
+                WHERE d.show_slug = %s
+                """,
+                (slug,),
+            )
+            show = cur.fetchone()
+            if show is None:
+                raise HTTPException(status_code=404, detail="show not found")
+            cur.execute(
+                """
+                SELECT ep.id, ep.air_date, ep.title
+                FROM episodes ep
+                WHERE ep.dj_id = %s
+                ORDER BY ep.air_date DESC
+                """,
+                (show["id"],),
+            )
+            episodes = cur.fetchall()
+    return templates.TemplateResponse(request, "show.html", 
+        {"show": show, "episodes": episodes})

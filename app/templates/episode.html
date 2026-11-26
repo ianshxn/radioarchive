@@ -1,28 +1,28 @@
-<!doctype html>
-<html>
-  <head>
-    <title>{{ episode.show_name }} – Episode</title>
-  </head>
-  <body>
-    <h1><a href="/shows/{{ episode.show_slug }}">{{ episode.show_name }}</a></h1>
+{% extends "base.html" %}
 
-    <p>with {{ episode.dj_name }}</p>
-    <p>{{ episode.air_date.strftime('%b %d, %Y') }}</p>
+{% block title %}
+  {{ episode.title or "Untitled episode" }} - {{ episode.show_name }}
+{% endblock %}
 
-    {% if episode.title %}
-      <h2>{{ episode.title }}</h2>
-    {% else %}
-      <h2>Untitled episode</h2>
-    {% endif %}
+{% block content %}
+  <h1><a href="/shows/{{ episode.show_slug }}">{{ episode.show_name }}</a></h1>
 
-    {% if tracks %}
-      <ol>
-        {% for t in tracks %}
-          <li>{{ t.title }} — {{ t.artist }}</li>
-        {% endfor %}
-      </ol>
-    {% else %}
-      <p>No tracks yet.</p>
-    {% endif %}
-  </body>
-</html>
+  <p>with {{ episode.dj_name }}</p>
+  <p>{{ episode.air_date.strftime('%b %d, %Y') }}</p>
+
+  {% if episode.title %}
+    <h2>{{ episode.title }}</h2>
+  {% else %}
+    <h2>Untitled episode</h2>
+  {% endif %}
+
+  {% if tracks %}
+    <ol>
+      {% for t in tracks %}
+        <li>{{ t.title }} — {{ t.artist }}</li>
+      {% endfor %}
+    </ol>
+  {% else %}
+    <p>No tracks yet.</p>
+  {% endif %}
+{% endblock %}
